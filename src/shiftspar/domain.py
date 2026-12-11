@@ -251,7 +251,7 @@ def advance(state, reading):
 
 def capacity(asset, state):
     latest = state.get("latest")
-    if not latest or latest["status"] in ("FAULT", "STOPPED", "COMMISSIONING"):
+    if not latest or latest["status"] in ("FAULT", "STOPPED", "COMMISSIONING", "STALE"):
         return 0
     return (asset.capacity * 3) // 5 if latest["status"] == "DERATED" else asset.capacity
 

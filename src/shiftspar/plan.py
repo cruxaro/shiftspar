@@ -116,7 +116,11 @@ def forecast(layout, states, plan, schedule, outages):
             capacities = {}
             for asset in layout.assets:
                 estimate = states[asset.id].get("latest")
-                assumed = 0 if not estimate or not estimate["calibrated"] else asset.capacity
+                assumed = (
+                    0
+                    if not estimate or not estimate["calibrated"] or estimate["status"] == "STALE"
+                    else asset.capacity
+                )
                 if estimate and estimate["status"] == "DERATED":
                     assumed = assumed * 3 // 5
                 up = condition[asset.id]
