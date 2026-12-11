@@ -6,7 +6,7 @@
 {% for row in recent %}<tr><th scope="row">{{ row.minute }}</th><td class="{{ row.status|lower }}">{{ row.status }}</td><td>{% for flag in row.reasons %}{{ flag.channel }} · {{ flag.deviations }} baseline deviations<br>{% else %}Mode {{ row.mode }}{% endfor %}</td></tr>{% endfor %}
 </tbody></table></div>{% else %}<p>Waiting for the first telemetry sample.</p>{% endif %}
 </section><aside><h2>Maintenance history</h2>
-{% for row in history %}<p><strong>Minute {{ row.minute }} · {{ row.minutes }} min</strong><br>{{ row.note }}</p>{% else %}<p class="muted">No maintenance entries.</p>{% endfor %}
+{% for row in history %}<p><strong>Minute {{ row.minute }} · {{ row.minutes }} min</strong><br><span>{{ row.note }}</span></p>{% else %}<p class="muted">No maintenance entries.</p>{% endfor %}
 <form class="stack" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label>Completion minute<input type="number" name="minute" min="0" max="10000000" required></label>
 <label>Duration minutes<input type="number" name="duration" min="1" max="240" required></label>

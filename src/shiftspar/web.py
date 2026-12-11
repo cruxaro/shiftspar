@@ -98,15 +98,35 @@ def app_for(workspace, access, secret):
 
     @app.route("/scenarios", methods=["GET", "POST"])
     def scenarios():
-        if request.method == "POST":
-            data = Plan.model_validate(decode(request.form["scenario"]))
-            ref, _out = workspace.evaluate(data)
-            return redirect(url_for("scenario_view", ref=ref), 303)
         layout, _states, minute = workspace.snapshot()
+        if request.method == "POST":
+            if request.form.get("mode") == "quick":
+                horizon = int(request.form["horizon"])
+                if not 1 <= horizon <= 24:
+                    raise DomainError("choose a horizon from one to 24 minutes")
+                data = scenario(minute).model_dump(mode="json")
+                data.update(title=request.form["title"], horizon=horizon, crew=[1] * horizon)
+                asset = request.form.get("outage", "")
+                if asset:
+                    data["outages"] = [
+                        {
+                            "asset": asset,
+                            "start": int(request.form["start"]),
+                            "stop": int(request.form["stop"]),
+                        }
+                    ]
+                revision = Plan.model_validate(data)
+            else:
+                revision = Plan.model_validate(decode(request.form["scenario"]))
+            ref, _out = workspace.evaluate(revision)
+            return redirect(url_for("scenario_view", ref=ref), 303)
         data = scenario(minute).model_dump(mode="json")
         data["title"] = f"{layout.title} planning run"
         return render_template(
-            "scenarios.html", rows=workspace.scenarios(), sample=json.dumps(data, indent=2)
+            "scenarios.html",
+            rows=workspace.scenarios(),
+            sample=json.dumps(data, indent=2),
+            assets=layout.assets,
         )
 
     @app.get("/scenarios/<ref>")

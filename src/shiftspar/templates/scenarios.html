@@ -5,6 +5,14 @@
 {% if rows %}<div class="scroll"><table><thead><tr><th scope="col">Scenario</th><th scope="col">As-of minute</th><th scope="col">Completed units</th></tr></thead><tbody>
 {% for row in rows %}<tr><th scope="row"><a href="/scenarios/{{ row.id }}">{{ row.title }}</a></th><td>{{ row.problem.as_of }}</td><td>{{ row.result.output_total if row.result.status == "FEASIBLE" else "Infeasible" }}</td></tr>{% endfor %}
 </tbody></table></div>{% else %}<p>Run a scenario to save its outputs.</p>{% endif %}</section>
-<section><h2>Simulate a shift</h2><form class="stack" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
-<label>Scenario JSON<textarea name="scenario" rows="15" required spellcheck="false" maxlength="30000">{{ sample }}</textarea></label><button>Run scenario</button></form></section></div>
+<section><h2>Simulate a shift</h2>
+<form class="stack" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mode" value="quick">
+<label>Scenario name<input name="title" required maxlength="100"></label>
+<label>Horizon minutes<input name="horizon" type="number" value="12" min="1" max="24" required></label>
+<label>Outage asset<select name="outage"><option value="">No outage</option>{% for asset in assets %}<option value="{{ asset.id }}">{{ asset.title }}</option>{% endfor %}</select></label>
+<div class="split"><label>Outage start<input name="start" type="number" value="4" min="0" max="23"></label><label>Outage stop<input name="stop" type="number" value="8" min="1" max="24"></label></div>
+<button>Run quick scenario</button></form>
+<details class="advanced"><summary>Maintenance and custom inputs</summary><form class="stack" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Scenario JSON<textarea name="scenario" rows="15" required spellcheck="false" maxlength="30000">{{ sample }}</textarea></label><button>Run custom scenario</button></form></details></section></div>
 {% endblock %}
