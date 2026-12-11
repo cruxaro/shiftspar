@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Scenarios{% endblock %}
+{% block content %}<h1>Scenarios</h1>
+<div class="split"><section><h2>Saved scenarios</h2>
+{% if rows %}<div class="scroll"><table><thead><tr><th scope="col">Scenario</th><th scope="col">As-of minute</th><th scope="col">Completed units</th></tr></thead><tbody>
+{% for row in rows %}<tr><th scope="row"><a href="/scenarios/{{ row.id }}">{{ row.title }}</a></th><td>{{ row.problem.as_of }}</td><td>{{ row.result.output_total if row.result.status == "FEASIBLE" else "Infeasible" }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>Run a scenario to save its outputs.</p>{% endif %}</section>
+<section><h2>Simulate a shift</h2><form class="stack" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Scenario JSON<textarea name="scenario" rows="15" required spellcheck="false" maxlength="30000">{{ sample }}</textarea></label><button>Run scenario</button></form></section></div>
+{% endblock %}

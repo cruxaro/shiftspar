@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Compare{% endblock %}
+{% block content %}<h1>Compare scenarios</h1>
+<form class="selectors" method="get">{% for label, selected in [("before",before),("after",after)] %}
+<label>{{ label|capitalize }}<select name="{{ label }}" required><option value="">Select scenario</option>{% for row in rows %}<option value="{{ row.id }}" {% if selected==row.id %}selected{% endif %}>{{ row.title }} · minute {{ row.problem.as_of }}</option>{% endfor %}</select></label>
+{% endfor %}<button>Compare</button></form>
+{% if pair %}<div class="scroll"><table><thead><tr><th scope="col">Scenario</th><th scope="col">Completed units</th><th scope="col">Forecast median</th><th scope="col">Scheduled work</th></tr></thead><tbody>
+{% for row in pair %}<tr><th scope="row"><a href="/scenarios/{{ row.id }}">{{ row.title }}</a></th>{% if row.result.status == "FEASIBLE" %}<td>{{ row.result.output_total }}</td><td>{{ row.result.forecast.median }}</td><td>{{ row.result.schedule|length }}</td>{% else %}<td colspan="3">Infeasible</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>
+{% if pair[0].result.status== "FEASIBLE" and pair[1].result.status== "FEASIBLE" %}<p>Change in completed units · {{ pair[1].result.output_total - pair[0].result.output_total }}</p>{% endif %}
+{% endif %}{% endblock %}

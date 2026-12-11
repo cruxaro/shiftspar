@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="heading"><div><p class="eyebrow">{% if historical %}Historical replay{% else %}Latest telemetry{% endif %} · Minute {{ minute }}</p><h1>{{ layout.title }}</h1></div>
+<form class="replay" method="get"><label>Replay minute<input type="number" required min="0" max="10000000" name="minute" value="{{ minute }}"></label><button class="subtle">Inspect minute</button>{% if historical %}<a href="/">Latest state</a>{% endif %}</form></div>
+<section><h2>Equipment state</h2><div class="scroll"><table><thead><tr><th scope="col">Asset</th><th scope="col">State</th><th scope="col">Usable units/min</th><th scope="col">Vibration</th><th scope="col">Temperature</th><th scope="col">Evidence minute</th></tr></thead>
+<tbody>{% for row in layout.assets %}{% set state=states[row.id].latest %}
+<tr><th scope="row"><a href="/equipment/{{ row.id }}">{{ row.title }}</a><small>{{ row.zone }}</small></th><td><strong class="{{ state.status|lower if state else 'muted' }}">{{ state.status if state else "AWAITING DATA" }}</strong></td>
+<td>{{ caps[row.id] }} / {{ row.capacity }}</td><td>{{ state.vibration if state else "—" }}</td><td>{{ state.temperature if state else "—" }}</td><td>{{ state.minute if state else "—" }}</td></tr>
+{% endfor %}</tbody></table></div></section>
+<div class="split"><section><h2>Material routes</h2>
+<ul class="routes">{% for edge in layout.edges %}<li><strong>{{ edge.source }}</strong> → <strong>{{ edge.target }}</strong> <small>{{ edge.capacity }} units/min</small></li>{% endfor %}</ul></section>
+<section><h2>Operator alerts</h2><ul class="routes">{% for row in layout.assets %}{% set state=states[row.id].latest %}{% if state and state.status in ("FAULT","DERATED","STALE") %}<li><a href="/equipment/{{ row.id }}">{{ row.title }}</a> · {{ state.status }}{% for flag in state.reasons %}<small>{{ flag.channel }} {{ flag.measurement }} · baseline {{ flag.baseline }}</small>{% endfor %}</li>{% endif %}{% endfor %}</ul>
+{% if not states.values()|map(attribute="latest")|selectattr("status","in",["FAULT","DERATED","STALE"])|list %}<p class="muted">No current alerts.</p>{% endif %}</section></div>
+{% endblock %}
