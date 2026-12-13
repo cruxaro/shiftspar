@@ -2,6 +2,11 @@
 
 Verify the release assets and install into a fresh environment.
 
+For a source checkout, run `uv sync --locked --python 3.12` and prefix the
+commands below with `uv run --locked`. This path lets you replay sample equipment telemetry and build a sample shift plan.
+
+Use the following commands if you already have the archived candidate files.
+
 ```sh
 shasum -a 256 -c SHA256SUMS
 uv venv --python 3.12
