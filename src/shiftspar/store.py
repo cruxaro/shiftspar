@@ -220,7 +220,11 @@ class Workspace:
 
     def replay(self, ref):
         row = self.scenario(ref)
+        if fingerprint([row["problem"], row["inputs"], row["result"]])[:28] != ref:
+            return False
         plan = Plan.model_validate(row["problem"])
+        if row["title"] != plan.title:
+            return False
         return canonical(solve(self.layout(), row["inputs"], plan)) == canonical(row["result"])
 
 
