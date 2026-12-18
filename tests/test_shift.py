@@ -173,3 +173,16 @@ def test_zone_exclusion_even_with_spare_crew(work):
         ],
     }
     assert work.evaluate(Plan.model_validate(plan))[1]["status"] == "INFEASIBLE"
+
+
+def test_replay_detects_changed_plan_even_when_output_is_the_same(work):
+    work.ingest(list(readings()))
+    ref, _ = work.evaluate(scenario(79))
+    assert work.replay(ref)
+    changed = work.scenario(ref)["problem"] | {"title": "Another shift"}
+    with work.connect(write=True) as cx:
+        cx.execute(
+            "UPDATE scenario SET title=?, problem=? WHERE id=?",
+            (changed["title"], json.dumps(changed), ref),
+        )
+    assert not work.replay(ref)
